@@ -24,7 +24,7 @@ record Release(String version) {
     private static Release ask() {
         try {
             HttpURLConnection connection =
-                    (HttpURLConnection) new URL(SOURCE + "/releases/latest").openConnection();
+                    (HttpURLConnection) new URL(newestPage(System.currentTimeMillis())).openConnection();
             try {
                 connection.setRequestMethod("HEAD");
                 connection.setInstanceFollowRedirects(false);
@@ -37,6 +37,11 @@ record Release(String version) {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    /** GitHub can repeat an old answer for the same address, so each question gets one of its own. */
+    static String newestPage(long now) {
+        return SOURCE + "/releases/latest?t=" + now;
     }
 
     /** Null when the address is not that of a release, or when the tag is not a plain version number. */
