@@ -18,7 +18,10 @@
     <string name="check_again">Check again</string>
     <string name="not_hooked">✗ The keyboard is open, but the module does not answer</string>
     <string name="not_hooked_help">Make sure the module is on in LSPosed with Gboard selected. Then force stop Gboard and open the keyboard again.</string>
-    <string name="open_gboard">Open Gboard\'s app info</string>
+    <string name="stop">Force stop Gboard</string>
+    <string name="stopping">Force stopping…</string>
+    <string name="stopped">Gboard was force stopped</string>
+    <string name="no_root">Root permission is needed. Allow GboardOrigin in your root manager, or tap Force stop here.</string>
     <string name="other_keyboard">✗ Gboard is not the keyboard in use</string>
     <string name="other_keyboard_help">Choose Gboard to check the module.</string>
     <string name="choose_keyboard">Choose keyboard</string>

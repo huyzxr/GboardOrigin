@@ -18,7 +18,10 @@
     <string name="check_again">Kiểm tra lại</string>
     <string name="not_hooked">✗ Bàn phím đã mở nhưng module không trả lời</string>
     <string name="not_hooked_help">Hãy xem module đã bật và đã chọn Gboard trong LSPosed chưa. Sau đó buộc dừng Gboard rồi mở lại bàn phím.</string>
-    <string name="open_gboard">Mở thông tin ứng dụng Gboard</string>
+    <string name="stop">Buộc dừng Gboard</string>
+    <string name="stopping">Đang buộc dừng…</string>
+    <string name="stopped">Đã buộc dừng Gboard</string>
+    <string name="no_root">Cần quyền root. Hãy cho phép GboardOrigin trong trình quản lý root, hoặc bấm Buộc dừng ở trang này.</string>
     <string name="other_keyboard">✗ Gboard không phải bàn phím đang dùng</string>
     <string name="other_keyboard_help">Hãy chọn Gboard để kiểm tra module.</string>
     <string name="choose_keyboard">Chọn bàn phím</string>

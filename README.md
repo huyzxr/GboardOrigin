@@ -18,6 +18,7 @@ GboardOrigin là mô-đun LSPosed đổi giao diện của Gboard. Bàn phím v�
 - Màu sáng và tối, theo điện thoại hoặc chọn riêng.
 - Phông chữ Inter, đủ dấu tiếng Việt.
 - **Kiểm tra hook thật:** mở bàn phím trong app, phần chạy bên trong Gboard sẽ tự trả lời, kèm phiên bản Gboard.
+- **Nút buộc dừng Gboard** ngay trong app (cần quyền root), sau đó tự chọn lại Gboard làm bàn phím.
 - Báo khi có bản mới, mỗi lần mở app.
 
 ## Cần có
@@ -29,8 +30,8 @@ GboardOrigin là mô-đun LSPosed đổi giao diện của Gboard. Bàn phím v�
 
 1. Tải APK ở [trang phát hành](https://github.com/huyzxr/GboardOrigin/releases/latest) rồi cài.
 2. Trong LSPosed, bật **GboardOrigin** với phạm vi **Gboard**.
-3. Buộc dừng Gboard. Nếu điện thoại chuyển sang bàn phím khác, hãy chọn lại Gboard.
-4. Mở GboardOrigin, bấm **Kiểm tra ngay**. Khi hiện **Đã hook vào Gboard** là xong.
+3. Mở GboardOrigin, bấm **Buộc dừng Gboard**. Lần đầu hãy cho app quyền root trong trình quản lý root. Không cho thì app mở trang cài đặt của Gboard để bạn tự bấm Buộc dừng, sau đó chọn lại Gboard nếu điện thoại chuyển sang bàn phím khác.
+4. Bấm **Kiểm tra ngay**. Khi hiện **Đã hook vào Gboard** là xong.
 
 Tắt mô-đun trong LSPosed rồi buộc dừng Gboard thì Gboard trở về giao diện cũ.
 
@@ -38,7 +39,7 @@ Tắt mô-đun trong LSPosed rồi buộc dừng Gboard thì Gboard trở về g
 
 Mô-đun viết các gói giao diện theo định dạng của Gboard và cho Gboard biết phải dùng gói nào. Nền kính được vẽ phía sau bàn phím. Mô-đun chỉ hook các hàm của Android, không hook hàm riêng của Gboard, vì tên các hàm đó đổi theo từng phiên bản.
 
-Mô-đun không đọc và không gửi những gì bạn gõ. App chỉ dùng mạng để hỏi GitHub xem có bản mới không.
+Mô-đun không đọc và không gửi những gì bạn gõ. App chỉ dùng mạng để hỏi GitHub xem có bản mới không và tải ảnh đại diện của tác giả. Quyền root chỉ dùng khi bạn bấm nút buộc dừng.
 
 ## Giới hạn
 

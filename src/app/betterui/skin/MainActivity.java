@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -52,16 +53,22 @@ public final class MainActivity extends Activity {
 
     /** Gboard needs a moment for its answer after it has come up. */
     private static final long ANSWER_MS = 2500;
+    /** GitHub itself hands out the same picture for five minutes. */
+    private static final long AVATAR_MS = 5 * 60_000;
 
     private LinearLayout page;
     private TextView connection;
     private TextView hook;
     private TextView hookDetails;
     private Button hookButton;
+    private Button stopButton;
     private TextView update;
     private Button updateButton;
     private LinearLayout choices;
     private TryBox box;
+    private Avatar avatar;
+    private ImageView picture;
+    private final Runnable refreshPicture = this::showAvatar;
     /** What the module inside Gboard has said since this screen was opened. */
     private HookReport report;
     private boolean keyboardShown;
@@ -103,6 +110,13 @@ public final class MainActivity extends Activity {
         visible = new WeakReference<>(this);
         showService();
         findUpdate();
+        showAvatar();
+    }
+
+    @Override
+    protected void onPause() {
+        picture.removeCallbacks(refreshPicture);
+        super.onPause();
     }
 
     /** Also after the list of keyboards, which only covers this screen. */
@@ -124,6 +138,9 @@ public final class MainActivity extends Activity {
         hook = line(state);
         hookDetails = line(state);
         hookButton = button(state);
+        stopButton = button(state);
+        stopButton.setText(R.string.stop);
+        stopButton.setOnClickListener(view -> stopGboard());
 
         box = new TryBox(this, this::onReport);
         box.setHint(R.string.try_here);
@@ -140,8 +157,9 @@ public final class MainActivity extends Activity {
 
         LinearLayout about = card();
         about.addView(label(getString(R.string.about), 16, R.color.text));
-        link(about, getString(R.string.author), "@huyzxr", Release.AUTHOR);
-        link(about, getString(R.string.source), "github.com/huyzxr/GboardOrigin", Release.SOURCE);
+        about.addView(author(), new LinearLayout.LayoutParams(-1, -2));
+        about.addView(link(getString(R.string.source), "github.com/huyzxr/GboardOrigin", Release.SOURCE),
+                new LinearLayout.LayoutParams(-1, -2));
         about.addView(label(getString(R.string.credits), 13, R.color.text2));
     }
 
@@ -190,8 +208,8 @@ public final class MainActivity extends Activity {
             showHook(R.string.other_keyboard, R.color.bad, R.string.other_keyboard_help, R.string.choose_keyboard,
                     () -> getSystemService(InputMethodManager.class).showInputMethodPicker());
         } else if (answerOverdue) {
-            showHook(R.string.not_hooked, R.color.bad, R.string.not_hooked_help, R.string.open_gboard,
-                    this::openGboard);
+            showHook(R.string.not_hooked, R.color.bad, R.string.not_hooked_help, R.string.check_again,
+                    this::askAgain);
         } else {
             showHook(R.string.hook_unknown, R.color.text2, R.string.hook_unknown_help, R.string.check, box::ask);
         }
@@ -199,20 +217,23 @@ public final class MainActivity extends Activity {
 
     private void showReport() {
         if (!report.moduleVersion().equals(Version.NAME)) {
-            showHook(R.string.hooked_old, R.color.bad, R.string.hooked_old_help, R.string.open_gboard,
-                    this::openGboard);
+            showHook(R.string.hooked_old, R.color.bad, R.string.hooked_old_help, R.string.check_again,
+                    this::askAgain);
             return;
         }
         int details = !report.enabled() ? R.string.hooked_off
                 : report.themeTaken() ? R.string.hooked_theme : R.string.hooked_no_theme;
         showHook(R.string.hooked, report.enabled() && !report.themeTaken() ? R.color.bad : R.color.good, details,
-                R.string.check_again, () -> {
-                    report = null;
-                    showState();
-                    box.ask();
-                    box.removeCallbacks(overdue);
-                    box.postDelayed(overdue, ANSWER_MS);
-                });
+                R.string.check_again, this::askAgain);
+    }
+
+    private void askAgain() {
+        report = null;
+        answerOverdue = false;
+        showState();
+        box.ask();
+        box.removeCallbacks(overdue);
+        box.postDelayed(overdue, ANSWER_MS);
     }
 
     private void showHook(int title, int color, int details, int action, Runnable onClick) {
@@ -229,10 +250,37 @@ public final class MainActivity extends Activity {
     }
 
     private boolean isGboardChosen() {
-        String chosen = Secure.getString(getContentResolver(), Secure.DEFAULT_INPUT_METHOD);
+        String chosen = chosenKeyboard();
         return chosen == null || chosen.startsWith(Settings.GBOARD + "/");
     }
 
+    private String chosenKeyboard() {
+        return Secure.getString(getContentResolver(), Secure.DEFAULT_INPUT_METHOD);
+    }
+
+    // ---- force stop ----
+
+    private void stopGboard() {
+        stopButton.setEnabled(false);
+        stopButton.setText(R.string.stopping);
+        GboardStop.run(chosenKeyboard(), stopped -> runOnUiThread(() -> onStopped(stopped)));
+    }
+
+    private void onStopped(boolean stopped) {
+        stopButton.setEnabled(true);
+        stopButton.setText(R.string.stop);
+        Toast.makeText(this, stopped ? R.string.stopped : R.string.no_root, Toast.LENGTH_LONG).show();
+        if (stopped) {
+            // What was heard before came from the Gboard that is gone now.
+            report = null;
+            answerOverdue = false;
+            showState();
+        } else {
+            openGboard();
+        }
+    }
+
+    /** The page of the phone's own settings, which has a button for this as well. */
     private void openGboard() {
         open(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:" + Settings.GBOARD)));
@@ -400,7 +448,7 @@ public final class MainActivity extends Activity {
         return button;
     }
 
-    private void link(LinearLayout card, String name, String value, String address) {
+    private LinearLayout link(String name, String value, String address) {
         LinearLayout link = new LinearLayout(this);
         link.setOrientation(LinearLayout.VERTICAL);
         link.setGravity(Gravity.CENTER_VERTICAL);
@@ -408,7 +456,38 @@ public final class MainActivity extends Activity {
         link.addView(label(name, 13, R.color.text2));
         link.addView(label(value, 16, R.color.accent));
         link.setOnClickListener(view -> open(address));
-        card.addView(link, new LinearLayout.LayoutParams(-1, -2));
+        return link;
+    }
+
+    /** The author's name beside the picture. */
+    private LinearLayout author() {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(8), 0, dp(4));
+        picture = new ImageView(this);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(getColor(R.color.text2));
+        picture.setBackground(circle);
+        picture.setClipToOutline(true);
+        picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        picture.setContentDescription(getString(R.string.author));
+        picture.setOnClickListener(view -> open(Release.AUTHOR));
+        avatar = new Avatar(getCacheDir());
+        picture.setImageBitmap(avatar.last());
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(52), dp(52));
+        size.setMarginEnd(dp(14));
+        row.addView(picture, size);
+        row.addView(link(getString(R.string.author), "@huyzxr", Release.AUTHOR),
+                new LinearLayout.LayoutParams(0, -2, 1));
+        return row;
+    }
+
+    /** Asked each time the screen comes up, and again while it stays open. */
+    private void showAvatar() {
+        avatar.load(now -> runOnUiThread(() -> picture.setImageBitmap(now)));
+        picture.removeCallbacks(refreshPicture);
+        picture.postDelayed(refreshPicture, AVATAR_MS);
     }
 
     private void add(View view, int top) {
