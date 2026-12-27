@@ -1,0 +1,10 @@
+out/
+test/
+check_themes.py
+__pycache__/
+resources/assets/gboardorigin_*.zip
+*.apk
+*.idsig
+*.jks
+*.keystore
+skin.pass

@@ -1,0 +1,11 @@
+GboardOrigin contains parts made by others:
+
+- Inter typeface (resources/assets/Inter.ttf), The Inter Project Authors, SIL Open Font License 1.1:
+  resources/assets/Inter-OFL.txt
+- libxposed api, service and interface (lib/), Apache License 2.0: licenses/Apache-2.0.txt
+  https://github.com/libxposed
+- AndroidHiddenApiBypass (lib/), LSPosed, Apache License 2.0: licenses/Apache-2.0.txt
+  https://github.com/LSPosed/AndroidHiddenApiBypass
+
+The colours and shapes follow BetterUi Keyboard 1.4. No code or files of it are included.
+Gboard is a product of Google. This project does not belong to Google and contains no part of Gboard.
